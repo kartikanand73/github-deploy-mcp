@@ -1,0 +1,23 @@
+<!--
+  Policy for the github-deploy API on your existing APIM gateway.
+  Rendered by 04-wire-apim.sh, which substitutes the {{...}} placeholders
+  below with real values from 00-variables.sh.
+-->
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-MCP-Gateway-Secret" exists-action="override">
+      <value>{{mcp-gateway-shared-secret}}</value>
+    </set-header>
+    <rewrite-uri template="/mcp" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

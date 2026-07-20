@@ -1,0 +1,42 @@
+# Example deploy workflow this MCP server can trigger and monitor.
+# Adjust the actual deploy steps for your own stack -- what matters for
+# github-deploy-mcp is the `workflow_dispatch` block: the input names
+# (`target_env`, `items_in_scope`) must match what the server sends,
+# and the `environment:` line is what lets GitHub's required-reviewer
+# protection gate a run before it executes, regardless of who or what
+# triggered it.
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: "Target environment"
+        required: true
+        default: "prod"
+        type: choice
+        options: [dev, prod]
+      items_in_scope:
+        description: '"all" or a JSON list, e.g. ["itemA", "itemB"]'
+        required: false
+        default: "all"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Configure this environment in your repo's Settings > Environments
+    # with a required reviewer to get a human-approval gate on real
+    # deploys, independent of how the run was triggered.
+    environment: ${{ github.event.inputs.target_env || 'prod' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run your actual deploy
+        env:
+          TARGET_ENV: ${{ github.event.inputs.target_env }}
+          ITEMS_IN_SCOPE: ${{ github.event.inputs.items_in_scope }}
+        run: |
+          echo "Deploying $ITEMS_IN_SCOPE to $TARGET_ENV"
+          # replace with your real deploy steps
